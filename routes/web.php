@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PoliController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ScheduleController;
 
 Route::redirect('/', '/dashboard');
@@ -34,6 +35,9 @@ Route::get('/poli', [PoliController::class, 'index'])
 
 Route::get('/poli/{poli}', [PoliController::class, 'show'])
     ->name('poli.show');
+
+Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+    ->name('pendaftaran.index');
 
 Route::get('/jadwal', [ScheduleController::class, 'index'])
     ->name('jadwal.index');

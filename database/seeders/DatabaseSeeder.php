@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             DoctorSeeder::class,
             AssignPoliToDoctorsSeeder::class,
             PatientSeeder::class,
+            RegistrationSeeder::class,
         ]);
     }
 }

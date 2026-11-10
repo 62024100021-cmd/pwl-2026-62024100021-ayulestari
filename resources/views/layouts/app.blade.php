@@ -96,6 +96,13 @@
                             <p>Poli</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('pendaftaran.index') }}"
+                           class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-clipboard2-pulse"></i>
+                            <p>Pendaftaran</p>
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>
