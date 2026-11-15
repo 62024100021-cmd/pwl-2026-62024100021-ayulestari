@@ -29,28 +29,45 @@
             </ul>
 
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
-                        <img src="{{ asset('adminLte/assets/img/user2-160x160.jpg') }}"
-                             class="rounded-circle shadow me-2"
-                             style="width: 2rem; height: 2rem"
-                             alt="Foto profil">
-                        <span class="d-none d-md-inline">Nama User</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="bi bi-person-gear me-2"></i> Update Profile
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item text-danger" href="#">
-                                <i class="bi bi-box-arrow-right me-2"></i> Logout
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+
+                {{-- ===== BARU: tampil kalau SUDAH login ===== --}}
+                @auth
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                            <img src="{{ asset('adminLte/assets/img/user2-160x160.jpg') }}"
+                                 class="rounded-circle shadow me-2"
+                                 style="width: 2rem; height: 2rem"
+                                 alt="Foto profil">
+                            <span class="d-none d-md-inline">{{ Auth::user()->name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <span class="dropdown-item-text">
+                                    <strong>{{ Auth::user()->name }}</strong><br>
+                                    <small class="text-muted">{{ Auth::user()->email }}</small>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                {{-- BARU: logout memakai POST + @csrf --}}
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                @endauth
+
+                {{-- ===== BARU: tampil kalau BELUM login ===== --}}
+                @guest
+                    <li class="nav-item">
+                        <a href="{{ route('login') }}" class="nav-link">Login</a>
+                    </li>
+                @endguest
+
             </ul>
         </div>
     </nav>
