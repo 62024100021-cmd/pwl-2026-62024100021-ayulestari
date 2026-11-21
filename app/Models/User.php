@@ -14,6 +14,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Daftar role yang disepakati beserta nama tampilannya.
+     * Gunakan hanya kunci ini agar penulisan role konsisten.
+     */
+    public const ROLE_LABELS = [
+        'admin' => 'Admin',
+        'registration' => 'Petugas Pendaftaran',
+        'doctor' => 'Dokter',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -22,6 +32,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -45,5 +56,22 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Apakah user ini memiliki salah satu role yang diberikan?
+     * Contoh: $user->hasRole('admin', 'doctor')
+     */
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Nama role yang ramah dibaca. Dipakai sebagai $user->role_label
+     */
+    public function getRoleLabelAttribute(): string
+    {
+        return self::ROLE_LABELS[$this->role] ?? ucfirst((string) $this->role);
     }
 }

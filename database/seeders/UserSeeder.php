@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class UserSeeder extends Seeder
 {
     /**
-     * Akun demo untuk pengujian lokal.
+     * Akun demo untuk pengujian lokal, satu untuk setiap role.
      */
     public function run(): void
     {
@@ -17,10 +17,17 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Admin Klinik',
                 'email' => 'admin@klinik.test',
+                'role' => 'admin',
             ],
             [
                 'name' => 'Petugas Pendaftaran',
                 'email' => 'petugas@klinik.test',
+                'role' => 'registration',
+            ],
+            [
+                'name' => 'Dokter Demo',
+                'email' => 'dokter@klinik.test',
+                'role' => 'doctor',
             ],
         ];
 
@@ -30,6 +37,7 @@ class UserSeeder extends Seeder
                 [
                     'name' => $user['name'],
                     'password' => Hash::make('password123'),
+                    'role' => $user['role'],
                 ]
             );
         }

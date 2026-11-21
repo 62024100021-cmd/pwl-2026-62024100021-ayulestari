@@ -30,7 +30,7 @@
 
             <ul class="navbar-nav ms-auto">
 
-                {{-- ===== BARU: tampil kalau SUDAH login ===== --}}
+                {{-- Tampil kalau SUDAH login --}}
                 @auth
                     <li class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
@@ -39,17 +39,21 @@
                                  style="width: 2rem; height: 2rem"
                                  alt="Foto profil">
                             <span class="d-none d-md-inline">{{ Auth::user()->name }}</span>
+                            {{-- BARU: role pengguna --}}
+                            <span class="badge text-bg-secondary ms-2 d-none d-md-inline">
+                                {{ Auth::user()->role_label }}
+                            </span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
                                 <span class="dropdown-item-text">
                                     <strong>{{ Auth::user()->name }}</strong><br>
-                                    <small class="text-muted">{{ Auth::user()->email }}</small>
+                                    <small class="text-muted">{{ Auth::user()->email }}</small><br>
+                                    <small class="text-muted">Role: {{ Auth::user()->role_label }}</small>
                                 </span>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                {{-- BARU: logout memakai POST + @csrf --}}
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item text-danger">
@@ -61,7 +65,7 @@
                     </li>
                 @endauth
 
-                {{-- ===== BARU: tampil kalau BELUM login ===== --}}
+                {{-- Tampil kalau BELUM login --}}
                 @guest
                     <li class="nav-item">
                         <a href="{{ route('login') }}" class="nav-link">Login</a>
@@ -85,41 +89,76 @@
         <div class="sidebar-wrapper">
             <nav class="mt-2" aria-label="Main navigation">
                 <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" id="navigation">
-                    <li class="nav-item">
-                        <a href="{{ url('/dashboard') }}"
-                           class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-speedometer"></i>
-                            <p>Dashboard</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('pasien.index') }}"
-                           class="nav-link {{ request()->is('pasien*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-people"></i>
-                            <p>Pasien</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('dokter.index') }}"
-                           class="nav-link {{ request()->is('dokter*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-person-badge"></i>
-                            <p>Dokter</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('poli.index') }}"
-                           class="nav-link {{ request()->is('poli*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-hospital"></i>
-                            <p>Poli</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('pendaftaran.index') }}"
-                           class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-clipboard2-pulse"></i>
-                            <p>Pendaftaran</p>
-                        </a>
-                    </li>
+
+                    @auth
+                        {{-- Dashboard: semua role --}}
+                        <li class="nav-item">
+                            <a href="{{ url('/dashboard') }}"
+                               class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-speedometer"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+
+                        {{-- Pasien: admin, petugas pendaftaran --}}
+                        @if (Auth::user()->hasRole('admin', 'registration'))
+                            <li class="nav-item">
+                                <a href="{{ route('pasien.index') }}"
+                                   class="nav-link {{ request()->is('pasien*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-people"></i>
+                                    <p>Pasien</p>
+                                </a>
+                            </li>
+                        @endif
+
+                        {{-- Pendaftaran: admin, petugas pendaftaran, dokter --}}
+                        @if (Auth::user()->hasRole('admin', 'registration', 'doctor'))
+                            <li class="nav-item">
+                                <a href="{{ route('pendaftaran.index') }}"
+                                   class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-clipboard2-pulse"></i>
+                                    <p>Pendaftaran</p>
+                                </a>
+                            </li>
+                        @endif
+
+                        {{-- Pemeriksaan: admin, dokter --}}
+                        @if (Auth::user()->hasRole('admin', 'doctor'))
+                            <li class="nav-item">
+                                <a href="{{ route('pemeriksaan.index') }}"
+                                   class="nav-link {{ request()->is('pemeriksaan*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-heart-pulse"></i>
+                                    <p>Pemeriksaan</p>
+                                </a>
+                            </li>
+                        @endif
+
+                        {{-- Data master dan manajemen user: khusus admin --}}
+                        @if (Auth::user()->hasRole('admin'))
+                            <li class="nav-item">
+                                <a href="{{ route('dokter.index') }}"
+                                   class="nav-link {{ request()->is('dokter*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-person-badge"></i>
+                                    <p>Dokter</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('poli.index') }}"
+                                   class="nav-link {{ request()->is('poli*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-hospital"></i>
+                                    <p>Poli</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('users.index') }}"
+                                   class="nav-link {{ request()->is('users*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-person-gear"></i>
+                                    <p>Manajemen User</p>
+                                </a>
+                            </li>
+                        @endif
+                    @endauth
+
                 </ul>
             </nav>
         </div>

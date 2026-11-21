@@ -3,11 +3,13 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\ExaminationController;
+use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PoliController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\UserController;
 
 Route::redirect('/', '/dashboard');
 
@@ -26,45 +28,81 @@ Route::middleware('guest')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Route yang HARUS LOGIN dulu
+| Route yang HARUS LOGIN (authentication)
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
 
+    // Semua role yang sudah login
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    Route::resource('pasien', PatientController::class);
-
-    Route::get('/dokter', [DoctorController::class, 'index'])
-        ->name('dokter.index');
-
-    Route::get('/dokter/create', [DoctorController::class, 'create'])
-        ->name('dokter.create');
-
-    Route::post('/dokter', [DoctorController::class, 'store'])
-        ->name('dokter.store');
-
-    Route::get('/dokter/{doctor}/edit', [DoctorController::class, 'edit'])
-        ->name('dokter.edit');
-
-    Route::put('/dokter/{doctor}', [DoctorController::class, 'update'])
-        ->name('dokter.update');
-
-    Route::get('/poli', [PoliController::class, 'index'])
-        ->name('poli.index');
-
-    Route::get('/poli/{poli}', [PoliController::class, 'show'])
-        ->name('poli.show');
-
-    Route::get('/pendaftaran', [RegistrationController::class, 'index'])
-        ->name('pendaftaran.index');
-
     Route::get('/jadwal', [ScheduleController::class, 'index'])
         ->name('jadwal.index');
 
     Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
+
+    /*
+    |----------------------------------------------------------------------
+    | Khusus ADMIN: manajemen user dan data master (dokter, poli)
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('role:admin')->group(function () {
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::get('/dokter', [DoctorController::class, 'index'])
+            ->name('dokter.index');
+
+        Route::get('/dokter/create', [DoctorController::class, 'create'])
+            ->name('dokter.create');
+
+        Route::post('/dokter', [DoctorController::class, 'store'])
+            ->name('dokter.store');
+
+        Route::get('/dokter/{doctor}/edit', [DoctorController::class, 'edit'])
+            ->name('dokter.edit');
+
+        Route::put('/dokter/{doctor}', [DoctorController::class, 'update'])
+            ->name('dokter.update');
+
+        Route::get('/poli', [PoliController::class, 'index'])
+            ->name('poli.index');
+
+        Route::get('/poli/{poli}', [PoliController::class, 'show'])
+            ->name('poli.show');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | ADMIN dan PETUGAS PENDAFTARAN: CRUD pasien
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('role:admin,registration')->group(function () {
+        Route::resource('pasien', PatientController::class);
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | ADMIN, PETUGAS PENDAFTARAN, DOKTER: daftar pendaftaran (lihat)
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('role:admin,registration,doctor')->group(function () {
+        Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+            ->name('pendaftaran.index');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | ADMIN dan DOKTER: pemeriksaan
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('role:admin,doctor')->group(function () {
+        Route::get('/pemeriksaan', [ExaminationController::class, 'index'])
+            ->name('pemeriksaan.index');
+    });
 });
