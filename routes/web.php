@@ -79,11 +79,18 @@ Route::middleware('auth')->group(function () {
 
     /*
     |----------------------------------------------------------------------
-    | ADMIN dan PETUGAS PENDAFTARAN: CRUD pasien
+    | ADMIN dan PETUGAS PENDAFTARAN: CRUD pasien + buat pendaftaran
     |----------------------------------------------------------------------
     */
     Route::middleware('role:admin,registration')->group(function () {
         Route::resource('pasien', PatientController::class);
+
+        // Form pendaftaran dan proses simpan (Registration + Queue)
+        Route::get('/pendaftaran/create', [RegistrationController::class, 'create'])
+            ->name('pendaftaran.create');
+
+        Route::post('/pendaftaran', [RegistrationController::class, 'store'])
+            ->name('pendaftaran.store');
     });
 
     /*
@@ -98,11 +105,19 @@ Route::middleware('auth')->group(function () {
 
     /*
     |----------------------------------------------------------------------
-    | ADMIN dan DOKTER: pemeriksaan
+    | ADMIN dan DOKTER: pemeriksaan + ubah status
     |----------------------------------------------------------------------
     */
     Route::middleware('role:admin,doctor')->group(function () {
         Route::get('/pemeriksaan', [ExaminationController::class, 'index'])
             ->name('pemeriksaan.index');
+
+        // waiting -> in_progress
+        Route::patch('/pendaftaran/{registration}/start', [RegistrationController::class, 'start'])
+            ->name('pendaftaran.start');
+
+        // in_progress -> completed
+        Route::patch('/pendaftaran/{registration}/complete', [RegistrationController::class, 'complete'])
+            ->name('pendaftaran.complete');
     });
 });

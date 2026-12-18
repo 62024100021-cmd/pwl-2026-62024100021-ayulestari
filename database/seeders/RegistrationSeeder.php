@@ -36,7 +36,8 @@ class RegistrationSeeder extends Seeder
             'Alergi kulit',
         ];
 
-        $statuses = ['waiting', 'done', 'done', 'cancelled', 'waiting'];
+        // Status sesuai alur kerja: waiting, in_progress, completed, cancelled
+        $statuses = ['waiting', 'completed', 'completed', 'cancelled', 'waiting'];
 
         for ($i = 0; $i < 32; $i++) {
             Registration::create([

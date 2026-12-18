@@ -4,7 +4,15 @@
 
 @section('content')
 <div class="container">
-    <h1>Data Pendaftaran</h1>
+
+    @include('partials.alerts')
+
+    {{-- Tombol tambah: hanya untuk admin dan petugas pendaftaran --}}
+    @if (Auth::user()->hasRole('admin', 'registration'))
+        <a href="{{ route('pendaftaran.create') }}" class="btn btn-success mb-3">
+            <i class="bi bi-plus-lg"></i> Daftarkan Pasien
+        </a>
+    @endif
 
     {{-- ===== FORM SEARCH, FILTER, DAN SORTING ===== --}}
     <form method="GET" action="{{ route('pendaftaran.index') }}" class="row g-2 mb-3">
@@ -74,39 +82,65 @@
             <tr>
                 <th>No.</th>
                 <th>Tanggal</th>
+                <th>No. Antrean</th>
                 <th>No. Rekam Medis</th>
                 <th>Pasien</th>
                 <th>Dokter</th>
                 <th>Keluhan</th>
                 <th>Status</th>
+                <th>Aksi</th>
             </tr>
         </thead>
 
         <tbody>
             @forelse ($registrations as $registration)
-                @php
-                    $badgeClass = match ($registration->status) {
-                        'done' => 'success',
-                        'cancelled' => 'danger',
-                        default => 'warning',
-                    };
-                @endphp
                 <tr>
                     <td>{{ $registrations->firstItem() + $loop->index }}</td>
                     <td>{{ $registration->registration_date }}</td>
+                    <td>{{ $registration->queue?->queue_number ?? '-' }}</td>
                     <td>{{ $registration->patient?->medical_record_number ?? '-' }}</td>
                     <td>{{ $registration->patient?->name ?? '-' }}</td>
                     <td>{{ $registration->doctor?->name ?? '-' }}</td>
                     <td>{{ $registration->complaint ?? '-' }}</td>
                     <td>
-                        <span class="badge text-bg-{{ $badgeClass }}">
-                            {{ $statuses[$registration->status] ?? $registration->status }}
+                        <span class="badge text-bg-{{ $registration->status_badge }}">
+                            {{ $registration->status_label }}
                         </span>
+                    </td>
+                    <td>
+                        {{-- Tombol aksi hanya untuk admin/dokter dan sesuai status --}}
+                        @if (Auth::user()->hasRole('admin', 'doctor'))
+
+                            @if ($registration->status === 'waiting')
+                                <form method="POST"
+                                      action="{{ route('pendaftaran.start', $registration) }}"
+                                      class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-info">
+                                        Mulai Periksa
+                                    </button>
+                                </form>
+                            @endif
+
+                            @if ($registration->status === 'in_progress')
+                                <form method="POST"
+                                      action="{{ route('pendaftaran.complete', $registration) }}"
+                                      class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Selesaikan
+                                    </button>
+                                </form>
+                            @endif
+
+                        @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center">
+                    <td colspan="9" class="text-center">
                         @if (request()->anyFilled(['search', 'doctor_id', 'status', 'date']))
                             Tidak ada pendaftaran yang sesuai dengan pencarian atau filter.
                         @else
